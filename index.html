@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe Game</title>
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: aqua;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .game {
+      height: 60vmin;
+      width: 60vmin;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5vmin;
+    }
+    .box {
+      height: 18vmin;
+      width: 18vmin;
+      border-radius: 1rem;
+      border: none;
+      box-shadow: 0 0 1rem rgba(0, 0, 0, 0.3);
+      font-size: 14vmin;
+      color: red;
+      background: white;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    /* ❌ FIXED: 'box:hover' should be '.box:hover' and scale should not have 'px' */
+    .box:hover {
+      transform: scale(1.05);
+    }
+
+    .reset,
+    .newGame {
+      padding: 1rem;
+      font-size: 1.25rem;
+      border: none;
+      border-radius: 1rem;
+      background-color: black;
+      cursor: pointer;
+      color: white;
+      margin-top: 1rem;
+      box-shadow: 0 0 1rem rgba(0, 0, 0, 0.3);
+    }
+    .winner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .win {
+      font-size: 2rem;
+      color: darkred;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="container">
+      <div class="winner">
+        <h1 class="win"></h1>
+        <button class="newGame">New Game</button>
+      </div>
+
+      <h1>Tic Tac Toe</h1>
+
+      <div class="game">
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+      </div>
+
+      <button class="reset">Reset Game</button>
+    </div>
+  </main>
+
+  <script>
+    const boxes = document.querySelectorAll(".box");
+    const resetBtn = document.querySelector(".reset");
+    const win = document.querySelector(".win");
+    const newGame = document.querySelector(".newGame");
+    const winner = document.querySelector(".winner");
+
+    let turnO = true; // true = O's turn, false = X's turn
+    let moveCount = 0; // ✅ track moves for draw detection
+
+    const winPattern = [
+      [0, 1, 2],
+      [0, 3, 6],
+      [0, 4, 8],
+      [1, 4, 7],
+      [2, 5, 8],
+      [2, 4, 6],
+      [3, 4, 5],
+      [6, 7, 8],
+    ];
+
+    boxes.forEach((box) => {
+      box.addEventListener("click", () => {
+        if (box.innerText !== "") return;
+
+        box.innerText = turnO ? "O" : "X";
+        moveCount++;
+        turnO = !turnO;
+
+        checkWinner();
+      });
+    });
+
+    function checkWinner() {
+      for (let pattern of winPattern) {
+        const [a, b, c] = pattern;
+        const val1 = boxes[a].innerText;
+        const val2 = boxes[b].innerText;
+        const val3 = boxes[c].innerText;
+
+        if (val1 && val1 === val2 && val1 === val3) {
+          showWinner(val1);
+          disableBoxes();
+          return;
+        }
+      }
+
+      // ✅ If all boxes are filled and no winner → Draw
+      if (moveCount === 9) {
+        showDraw();
+      }
+    }
+
+    function showDraw() {
+      win.innerText = "It's a Draw!";
+      winner.style.display = "flex";
+    }
+
+    function showWinner(player) {
+      win.innerText = `${player} Wins!`;
+      winner.style.display = "flex";
+    }
+
+    function disableBoxes() {
+      boxes.forEach((box) => (box.style.pointerEvents = "none"));
+    }
+
+    function resetGame() {
+      boxes.forEach((box) => {
+        box.innerText = "";
+        box.style.pointerEvents = "auto";
+      });
+      win.innerText = "";
+      winner.style.display = "none";
+      turnO = true;
+      moveCount = 0;
+    }
+
+    resetBtn.addEventListener("click", resetGame);
+    newGame.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
